@@ -5985,3 +5985,41 @@ call". The builder's call, which the owner may overrule:
 
 Supersedes FIGURE BATCH RULINGS A1's "§1–§2 stay" for §1 only. No constant,
 lock, test, registration or branch reading changes.
+
+
+## SCIENCE-TREE BASE RE-POINTED — the identity test follows the tree through the 2026-10-10 docstring change (owner, 2026-12-19)
+
+Transcribed in the session it was issued, per the meta-rule (2026-07-28).
+
+**What was found (P7-BUILD B0 baseline, this session).** The full CPU suite
+on `20e7e07`, before any change: 570 passed, 3 skipped, **1 failed** —
+`test_p6_s7_blocks.py::test_science_tree_identical_to_the_frozen_base`, which
+asserts `git diff 51e489a..HEAD -- che/env che/train che/eval` empty (§7
+PROPOSALS RULING). The diff is two docstring lines in `che/env/config.py`
+("stressor configuration" → "environment configuration"), made by `361bec3`
+under the TITLE AND TERMINOLOGY RULINGS (2026-10-10). `che/` on this branch
+is identical to `main`, so the test has been red since that commit; no
+executable line differs.
+
+**The ruling.** Offered three options (record a known red; re-point the test;
+revert the docstring), the owner: *"I think we should re point the test I
+dont want to say there is exception even though it is a minor one."*
+
+**Applied in this commit, test file only:**
+
+1. `FROZEN_BASE = 51e489a` stays. It is the base the Phase-6 §7 blocks were
+   shipped against and `run_p6_s7_blocks.sh`'s recorded default; the script
+   is not touched.
+2. A second constant, `SCIENCE_TREE_BASE = 361bec3`, is the base the identity
+   is now asserted against: `git diff 361bec3..HEAD -- che/env che/train
+   che/eval` must be empty.
+3. The step between the two bases is **asserted, not excused**: a new test
+   requires that `51e489a..361bec3` touches `che/env/config.py` only, and
+   that the file's syntax tree with docstrings removed is identical at both
+   commits. A change to any executable line, default or constant fails it.
+
+**What this does NOT do.** No line of `che/env`, `che/train` or `che/eval`
+changes. No Phase-6 artifact, result, lock or provenance record changes: every
+Phase-6 run was shipped from a tree identical to `51e489a`, and that stays
+what the records say. It registers nothing for Phase 7; the Phase-7 job pins
+and guards its own tree (`phase7_design_v1.md` §1, DRAFT).

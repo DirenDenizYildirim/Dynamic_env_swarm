@@ -1,10 +1,16 @@
 """The §7 blocks job script: layout, locks, no peeking, and the science-tree
-identity the ruling requires (`git diff 51e489a..HEAD -- che/env che/train
-che/eval` empty). The identity is asserted HERE, locally, because the box has
-no .git; the script records the base it was shipped against."""
+identity the ruling requires. The identity is asserted HERE, locally, because
+the box has no .git; the script records the base it was shipped against.
+
+Two bases (SCIENCE-TREE BASE RE-POINTED, 2026-12-19, `docs/decision_log.md`):
+`FROZEN_BASE` (51e489a) is what the Phase-6 blocks were shipped against and
+stays the script's recorded default; `SCIENCE_TREE_BASE` (361bec3) is what
+`che/env che/train che/eval` must equal today. The step between them is
+asserted to be docstring-only, not excused."""
 
 from __future__ import annotations
 
+import ast
 import os
 import re
 import subprocess
@@ -20,6 +26,9 @@ LOCKS = yaml.safe_load((REPO_ROOT / "docs" / "locks.yaml").read_text())
 ANALYSIS = LOCKS["analysis"]["constants"]
 TAG_RE = r"[a-z0-9_]+_s\d+"
 FROZEN_BASE = "51e489a031b0e213d18644dbae19fc92052ede82"
+SCIENCE_TREE_BASE = "361bec3d366804ab27258805d210c5614dbfa022"
+SCIENCE_PATHS = ("che/env", "che/train", "che/eval")
+DOCSTRING_ONLY_FILES = ["che/env/config.py"]
 
 
 def _default(name: str) -> str:
@@ -85,15 +94,52 @@ def test_grid_script_is_not_modified_by_this_feature():
     assert "m62_report" not in body and "p6_unblind" not in body
 
 
-def test_science_tree_identical_to_the_frozen_base():
-    """`git diff 51e489a..HEAD -- che/env che/train che/eval` must be empty.
+def _git(*args: str) -> str:
+    r = subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True,
+                       text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
+def _code_without_docstrings(source: str) -> str:
+    """The syntax tree of `source` with every module, class and function
+    docstring removed, dumped without positions: equal dumps mean the two
+    sources differ in docstrings, comments and layout only."""
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef,
+                                 ast.AsyncFunctionDef)):
+            continue
+        first = node.body[0] if node.body else None
+        if (isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant)
+                and isinstance(first.value.value, str)):
+            node.body = node.body[1:]
+    return ast.dump(tree)
+
+
+def test_science_tree_identical_to_the_science_tree_base():
+    """`git diff 361bec3..HEAD -- che/env che/train che/eval` must be empty.
     Skips where there is no .git (the box); that is why the script RECORDS
     rather than asserts, and why this test is in the pre-ship path."""
     if not (REPO_ROOT / ".git").exists():
         pytest.skip("no .git here — identity is asserted before shipping")
-    r = subprocess.run(["git", "diff", "--stat", FROZEN_BASE, "HEAD", "--",
-                        "che/env", "che/train", "che/eval"],
-                       cwd=REPO_ROOT, capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-    assert r.stdout.strip() == "", (
-        "the science tree differs from the frozen base:\n" + r.stdout)
+    stat = _git("diff", "--stat", SCIENCE_TREE_BASE, "HEAD", "--", *SCIENCE_PATHS)
+    assert stat.strip() == "", (
+        "the science tree differs from the science-tree base:\n" + stat)
+
+
+def test_frozen_base_to_science_tree_base_is_docstring_only():
+    """51e489a..361bec3 touches `che/env/config.py` only, and that file's
+    code with docstrings removed is identical at both commits: the step from
+    the Phase-6 frozen base changes no executable line, default or constant."""
+    if not (REPO_ROOT / ".git").exists():
+        pytest.skip("no .git here — identity is asserted before shipping")
+    changed = _git("diff", "--name-only", FROZEN_BASE, SCIENCE_TREE_BASE, "--",
+                   *SCIENCE_PATHS).split()
+    assert changed == DOCSTRING_ONLY_FILES
+    for path in changed:
+        old = _git("show", f"{FROZEN_BASE}:{path}")
+        new = _git("show", f"{SCIENCE_TREE_BASE}:{path}")
+        assert old != new
+        assert _code_without_docstrings(old) == _code_without_docstrings(new), (
+            f"{path} differs beyond docstrings between the two bases")
