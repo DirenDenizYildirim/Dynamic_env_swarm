@@ -508,3 +508,21 @@ def test_p7_family_size_is_the_registered_m_and_gives_the_registered_z():
     arms = set(p7.P7_ARMS)
     for _, treatment, control in p7.P7_CONTRASTS:
         assert {treatment, control} <= arms
+
+
+def test_registered_p7_design_is_the_file_that_was_timestamped():
+    """O3 MECHANISM (2026-12-19): `phase7_design_v1.md` is frozen at the bytes
+    its OpenTimestamps proof commits to. An `.ots` file opens with a magic
+    header and then the stamped file's SHA-256, so an edit to the design shows
+    up here instead of at verification time. Corrections go in the decision
+    log, never in the stamped file."""
+    import hashlib
+
+    design = REPO_ROOT / "phase7_design_v1.md"
+    proof = (REPO_ROOT / "phase7_design_v1.md.ots").read_bytes()
+    assert proof.startswith(b"\x00OpenTimestamps\x00\x00Proof\x00")
+    digest = hashlib.sha256(design.read_bytes()).digest()
+    assert digest in proof[:80], (
+        "phase7_design_v1.md no longer matches its timestamp proof; restore "
+        "the stamped bytes (git log -- phase7_design_v1.md.ots)"
+    )

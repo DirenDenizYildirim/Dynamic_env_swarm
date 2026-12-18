@@ -6106,3 +6106,66 @@ the synthetic-data test of the instrument) precedes any rental.
   among them PROBE PLAN OK (2026-11-10), which authorized an eval-only probe.
   "What it supersedes" above was written against this file. Reconciling the
   two logs is owed when the branches are merged.
+
+
+## O3 MECHANISM — the Phase-7 registration is stamped with OpenTimestamps; no link, no account (owner, 2026-12-19)
+
+Transcribed in the session it was issued, per the meta-rule (2026-07-28),
+and before the stamp was made. It fills what PHASE 7 REGISTRATION left open
+under O3 ("neither the check nor the timestamp is made in this commit, and
+the mechanism is not chosen").
+
+**The policy check (O3's own condition), made this session.** TMLR's author
+guide, editorial policies and FAQ were read (`jmlr.org/tmlr/author-guide.html`,
+`editorial-policies.html`, `faq.html`). None mentions preregistration, OSF
+or timestamps. What applies: "TMLR uses a double blind review process and
+submissions must be anonymized"; "Like submissions, supplementary material
+must be anonymized"; and double blind "must be maintained by not linking to
+another version that includes the authors' names" (author guide).
+
+**The ruling.** The builder recommended a hash-only stamp over an OSF
+registration (which needs an account in the owner's name and a link the
+pre-submission checklist forbids) and over a preprint (not a registration,
+and the paper is not final). The owner asked whether it was needed, what it
+required of them, and whether it was private; then: *"go ahead"*.
+
+1. **`phase7_design_v1.md`, as committed at `bafaa5d`, is stamped with
+   OpenTimestamps.** The proof is `phase7_design_v1.md.ots`, committed beside
+   it.
+2. **What leaves the laptop**, read from the installed client's source
+   (`otsclient/cmds.py`, v0.7.2) before it was run: SHA-256 of (the file's
+   SHA-256 followed by 16 random bytes generated locally), sent to the
+   client's four default calendar servers. No file content, filename, name
+   or account. The servers see the request's IP address and time.
+3. **No link enters the submission.** `99_pre_submission_checklist.md`
+   ("no repo, OSF or registration links … pre-registration described
+   in-text by date") stands unchanged: the proof and the design file ship as
+   files in the anonymized supplement, if the owner chooses to ship them.
+4. **What the stamp supports, and what it does not.** It shows the design
+   existed by the attested date. It does not show that no run existed before
+   it; that rests on the run artifacts recording a pinned commit made after
+   the stamp. The paper may claim the first only.
+5. **The stamped file is frozen.** Any later edit to `phase7_design_v1.md`
+   breaks the proof, so later rulings and corrections go in this log, never
+   in that file. Its §11 still reads "the mechanism is not chosen" for O3:
+   that is the text as stamped, and this entry is the record.
+   `che/tests/test_locks.py` asserts that the file's SHA-256 is the digest
+   the proof commits to.
+6. **Owed:** `ots upgrade phase7_design_v1.md.ots` once the Bitcoin
+   attestation exists (a few hours after the stamp), then `ots verify`, and
+   a commit of the completed proof, before the floors (S3) run.
+
+On 2026-11-10 the owner dropped the public timestamp for the probe plan (on
+`claude/amazing-johnson-1vtrd1`; not in this file, see "Two logs" above).
+This is a separate call for a separate registration and changes nothing
+there.
+
+**Made (same session).** `ots stamp phase7_design_v1.md` exited 0 at
+2026-12-18T23:32Z, which is 02:32 on 2026-12-19 in the owner's timezone
+(UTC+3; this log's dates are local, an attestation's are UTC). File SHA-256
+`5d0a1c765376ef92c8061f794b1cf7790fb54aebc6c3b82d6504040f21a803ae`.
+3 pending calendar attestations are in the proof
+(`btc.calendar.catallaxy.com`, `alice.btc.calendar.opentimestamps.org`,
+`bob.btc.calendar.opentimestamps.org`).
+Pending means the calendars have accepted the value and the Bitcoin
+attestation is not yet in the proof; item 6 is still owed.
