@@ -1,14 +1,16 @@
-# Phase 7 Design — v1 (DRAFT): the budget follow-up
+# Phase 7 Design — v1 (REGISTERED 2026-12-19): the budget follow-up
 
-**Status: DRAFT for owner review, written 2026-12-16 in a Claude Code web
-session. It is NOT registered and binds nothing** (meta-rule, 2026-07-28: a
-ruling binds only once transcribed). It becomes the registration when the
-owner rules on §11, the entry in Appendix A is appended to
-`docs/decision_log.md`, the new constants land in `docs/locks.yaml` with
-`test_locks.py` green, and this header is changed to REGISTERED in the same
-commit. Until then no run, rental or spend is authorized by it.
+**Status: REGISTERED 2026-12-19.** The owner ruled O1–O5 (§11) on 2026-12-19:
+"all recommended". The entry of Appendix A is in `docs/decision_log.md`
+(*PHASE 7 REGISTRATION*), with the date and the five choices filled in; the
+constants are in `che/scripts/p7_constants.py` and `docs/locks.yaml`
+(`analysis:`), asserted by `che/tests/test_locks.py`; this header changed in
+the same commit. Written as a draft on 2026-12-16 in a Claude Code web
+session. Registration fixes the design and the spend ceiling. It starts no
+run: S1 (engineering) precedes any rental, and the floors (S3) and the grid
+(S4) each wait for the owner's go-ahead (`phase7_build_prompt.md`).
 
-**Owner input so far (chat, 2026-12-16, untranscribed):** open to more GPU
+**Owner input before the ruling (chat, 2026-12-16):** open to more GPU
 spend; *"3 arms × 40 seeds × T = 3000, fresh"*; *"Draft at k 40"*.
 
 > **Author caveat, stated up front.** This draft was written by the same
@@ -116,7 +118,8 @@ At **T = 3000**, θ\*, eval seed 0 × 512 episodes:
 
 **Confirmatory family: {Γ₄_completion, Γ₄_survival, Γ_completion,
 Γ_survival}, Šidák m = 4**, family α = 0.05 → per-comparison α = 0.012741,
-**z_α = 2.4909**. (Owner choice O1: m = 2 on Γ₄ alone, Γ descriptive.)
+**z_α = 2.4909**. (O1, ruled 2026-12-19: m = 4. The alternative, m = 2 on Γ₄ alone
+with Γ descriptive, was not taken.)
 
 Statistic, as Phase 6 (PRE-UNBLIND RULINGS (iii), (v)):
 estimate = mean_b − mean_a over k = 40 seeds per arm;
@@ -205,7 +208,7 @@ law, clause 2).
 - **D6. Per-arm θ\* means at T = 3000 with headroom (1 − mean).** No ceiling
   threshold, because no floor exists for one; §5's blind-spot statement
   applies.
-- **D7. (only if O4)** a second eval draw at T = 3000 (eval seed 1 × 512), Γ
+- **D7. (O4, ruled yes)** a second eval draw at T = 3000 (eval seed 1 × 512), Γ
   and Γ₄, to show how much the intervals depend on the common draw.
 
 ---
@@ -296,7 +299,8 @@ archive 41 checkpoints (unmeasured on the 5090; Phase 6 archived 11 in
 Plus per-rental setup (~$1.5, `HANDOFF.md` precedent) and storage. **The
 rate is from 2026-09-21; S2 re-derives the total at the rented rate and
 STOPs if it exceeds the authorization.** Wall-clock: ~3 days on one unit.
-Proposed authorization: **$55** (O2).
+Authorization: **$55** (O2, ruled 2026-12-19). With O4 ruled yes the
+estimate is 68.9 GPU-h, $37.81 (the total above plus the O4 row).
 
 ---
 
@@ -397,19 +401,19 @@ writing them proceeds in parallel.
 
 ---
 
-## 11. Owner choices, owed before S0
+## 11. Owner choices — ruled 2026-12-19 ("all recommended")
 
-| # | choice | builder's recommendation |
-|---|---|---|
-| **O1** | Family: **m = 4** {Γ₄, Γ} × {completion, survival}, or **m = 2** on Γ₄ alone (Γ descriptive) | **m = 4.** Both questions motivate the phase; m = 2 buys ~0.0007–0.0008 of survival MDE80 (Appendix B) and demotes the persistence answer to descriptive. |
-| **O2** | GPU authorization | **$55** against the ~$38 estimate (~40 % margin for rate change, setup, one restart). |
-| **O3** | External timestamp for this registration (e.g. an OSF registration; anonymized view-only links exist for review) | Worth it: git dates in a private repo are not verifiable by a reviewer. **Check TMLR's anonymity policy first**; `99_pre_submission_checklist.md` currently forbids OSF links in the submission. |
-| **O4** | Second eval draw (D7), ~$0.2 | **Yes**: removes a standing limitation for 120 evals. |
-| **O5** | One unit (~3 days) or several in seed blocks (~1 day) | **One unit**, unless calendar time matters more than the block-structure disclosure. |
+| # | choice | builder's recommendation | ruled |
+|---|---|---|---|
+| **O1** | Family: **m = 4** {Γ₄, Γ} × {completion, survival}, or **m = 2** on Γ₄ alone (Γ descriptive) | **m = 4.** Both questions motivate the phase; m = 2 buys ~0.0007–0.0008 of survival MDE80 (Appendix B) and demotes the persistence answer to descriptive. | **m = 4** |
+| **O2** | GPU authorization | **$55** against the ~$38 estimate (~40 % margin for rate change, setup, one restart). | **$55** |
+| **O3** | External timestamp for this registration (e.g. an OSF registration; anonymized view-only links exist for review) | Worth it: git dates in a private repo are not verifiable by a reviewer. **Check TMLR's anonymity policy first**; `99_pre_submission_checklist.md` currently forbids OSF links in the submission. | **yes, after the policy check**; neither is done yet, and the mechanism is not chosen |
+| **O4** | Second eval draw (D7), ~$0.2 | **Yes**: removes a standing limitation for 120 evals. | **yes** (eval seed 1 × 512) |
+| **O5** | One unit (~3 days) or several in seed blocks (~1 day) | **One unit**, unless calendar time matters more than the block-structure disclosure. | **one unit** |
 
 ---
 
-## Appendix A — proposed decision-log entry (append verbatim on ruling)
+## Appendix A — the decision-log entry as proposed (appended 2026-12-19 with the date and O1–O5 filled in; the log is the record)
 
 > ## PHASE 7 REGISTRATION — the budget follow-up: ISO, JOINT, ISO-4 × k = 40 fresh seeds × T = 3000 (owner, 2026-12-__)
 >

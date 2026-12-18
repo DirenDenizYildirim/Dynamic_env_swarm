@@ -501,6 +501,236 @@ analysis:
         assumed — the beta_holdout precedent, which sat null behind a loud
         sentinel until Phase 2's measurement filled it.
 
+    # ------------------------------------------------ Phase 7 (2026-12-19)
+    # The budget follow-up, phase7_design_v1.md (REGISTERED). Every literal
+    # lives in che/scripts/p7_constants.py and nowhere else; the names carry
+    # P7 so that none collides with, or reads as replacing, a Phase-6 entry
+    # above (design section 9: T_STAR, SIDAK_M and K_CONFIRMATORY_REALIZED
+    # are unchanged).
+
+    T_P7:
+      value: 3000
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Updates per Phase-7 run: a second fixed budget beside T_STAR = 1000,
+        never "at convergence" (design section 0). 256 envs x 128 steps x 3000
+        updates per run.
+
+    K_P7:
+      value: 40
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Seeds per arm on ISO, JOINT and ISO-4. The design's priors (Appendix B)
+        are priors; the floor report computes upper-bound power on measured
+        floors, and P7_POWER_STOP is the one STOP.
+
+    P7_SEED_FIRST:
+      value: 101
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        First grid seed. Seeds 101..140, the same integers in every arm, FRESH:
+        with no learning-rate schedule a T = 3000 run at a Phase-6 seed replays
+        that seed's already-read trajectory through update 1000. No earlier run
+        used 101..140 (confirmatory 1..72, secondary 1..20, ISO-4 1..20,
+        T = 2000 1..4, floors seed 0).
+
+    P7_SEED_LAST:
+      value: 140
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Last grid seed. test_locks.py asserts that FIRST..LAST holds exactly K_P7
+        seeds and overlaps none of 0..72.
+
+    SIDAK_M_P7:
+      value: 4
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        O1. Confirmatory family {Gamma4, Gamma} x {completion, survival}. Family
+        alpha 0.05 -> per-comparison 0.012741, z_crit 2.4909, both recomputed by
+        test_locks.py. The alternative (m = 2 on Gamma4 alone) was not taken.
+
+    P7_ALPHA_FAMILY:
+      value: 0.05
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Family-wise alpha of the Phase-7 confirmatory family (design section 2).
+
+    P7_MDE_POWER:
+      value: 0.80
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Power of the exclusion bound X = (z_alpha + z_0.8) * sd (design section
+        2), the 80 %-power MDE form CLAUDE.md requires. Not the STOP threshold:
+        that is P7_POWER_STOP.
+
+    P7_CKPT_INTERVAL:
+      value: 50
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Checkpoint cadence the retention relationship and the eval-step list are
+        computed against. It equals train.ckpt_interval of the Phase-6 protocol
+        configs, which the p7_* configs inherit unchanged.
+
+    P7_RETENTION_FROM:
+      value: 1000
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Earliest update that must survive on disk: t = 1000 is the D1 replication
+        point (design section 4).
+
+    P7_RETENTION:
+      value: 41
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Checkpoints retained on all three arms. THE LOCKED FACT IS THE
+        RELATIONSHIP, NOT THE NUMBER: retention >= (T_P7 - P7_RETENTION_FROM) /
+        P7_CKPT_INTERVAL + 1, which is 41 at 3000, 1000 and 50 (the
+        GAMMA_T_RETENTION precedent). The module computes it; test_locks.py
+        asserts the relationship and that every checkpoint-eval step lies inside
+        the retained window.
+
+    P7_GAMMA_T_POINTS:
+      value: 11
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Points of the budget-robustness rule R5 (design section 3): the final
+        half of training at the Phase-6 point count, t = 1500, 1650, ..., 3000.
+
+    P7_CKPT_EVAL_STEPS:
+      value: [1000, 1500, 1650, 1800, 1950, 2000, 2100, 2250, 2400, 2550, 2700, 2850]
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Steps each grid run evaluates from its retained checkpoints (design
+        section 6): the R5 steps below T_P7, plus t = 1000 (D1) and t = 2000
+        (D2). t = 3000 is the run's own final eval. Derived in the module from
+        those three sources; this list is its transcription.
+
+    P7_EVAL_SEED:
+      value: 0
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        The Phase-6 eval draw (seed 0 x 512 episodes at theta*), so both phases
+        share one eval instrument.
+
+    P7_EVAL_SEED_2:
+      value: 1
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        O4. Second eval draw at T_P7 on every grid run, read only by the
+        descriptive block D7. It is outside the confirmatory family.
+
+    P7_N_EVAL:
+      value: 512
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Episodes per eval, as in Phase 6.
+
+    P7_FLOOR_SEED:
+      value: 0
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Seed of the F1 floor reps (design section 5). Never a grid seed.
+
+    P7_FLOOR_REPS:
+      value: 8
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Identical reps per arm for the T = 3000 floors: 8 x 3 arms = 24 runs.
+
+    P7_TARGET_SURVIVAL:
+      value: 0.0096
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      evidence: che/bench/results/phase6/unblind/report.md
+      note: >-
+        Survival effect the design-stage power is computed at: the Phase-6
+        Gamma_survival estimate (ledger RES-2).
+
+    P7_TARGET_COMPLETION:
+      value: 0.03
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        Completion effect the design-stage power is computed at. Same band as
+        m62_report.TARGET_EFFECT.
+
+    P7_POWER_STOP:
+      value: 0.80
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        The only Phase-7 STOP (design section 5, F3): upper-bound power for
+        Gamma4 survival at P7_TARGET_SURVIVAL, on the measured T = 3000 floors,
+        below this -> STOP before any grid run and the owner re-rules k.
+        Completion members below it carry an UNDERPOWERED flag and do not STOP.
+
+    P7_AUTHORIZATION_USD:
+      value: 55
+      locked: true
+      module: che.scripts.p7_constants
+      source: docs/decision_log.md   # PHASE 7 REGISTRATION (owner, 2026-12-19)
+      ruled: 2026-12-19
+      note: >-
+        O2. GPU spend ceiling for Phase 7, in US dollars. The projected cost is
+        re-derived at the rented rate before any run and compared with this.
+
 # ------------------------------------------------------------------ defaults
 # Locked constants that che/env/config.py must carry as its dataclass
 # default, so the value cannot be reached by argv alone.

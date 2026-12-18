@@ -6023,3 +6023,86 @@ changes. No Phase-6 artifact, result, lock or provenance record changes: every
 Phase-6 run was shipped from a tree identical to `51e489a`, and that stays
 what the records say. It registers nothing for Phase 7; the Phase-7 job pins
 and guards its own tree (`phase7_design_v1.md` §1, DRAFT).
+
+
+## PHASE 7 REGISTRATION — the budget follow-up: ISO, JOINT, ISO-4 × k = 40 fresh seeds × T = 3000 (owner, 2026-12-19)
+
+Transcribed in the session it was issued, per the meta-rule (2026-07-28).
+**Post-unblind:** every Phase-6 result is known (UNBLIND RESULT, SECONDARY
+RESULT, POST-UNBLIND STAGE RESULT). No Phase-7 run exists; no seed in
+101–140 has been trained on any arm.
+
+### THE RULING
+
+> **GPU spend is reopened for one registered follow-up**, Phase 7,
+> designed in `phase7_design_v1.md` (status REGISTERED from this commit).
+> Three arms (ISO, JOINT, ISO-4, mixtures unchanged), **k = 40 per arm on
+> fresh seeds 101–140**, **T = 3000**, evaluated at θ\* on the Phase-6 eval
+> draw. Confirmatory family {Γ₄, Γ} × {completion, survival}, **Šidák
+> m = 4**. Reading rules R1–R7 (design §3) are fixed now and
+> not revisable after the look. **Authorization: $55**, re-derived at
+> the rented rate before any run.
+
+### What it supersedes
+
+The owner's 2026-09-26 close of GPU spend ("no GPU spend, and none to
+propose", recorded in `HANDOFF.md` and `phase6_report.md`), and the same
+day's decline of the ISO-4 k = 72 extension, which this design replaces
+with a fresh three-arm grid. Nothing else.
+
+### Grounds
+
+1. The Phase-6 estimand is fixed-budget at T\* = 1000, and the T = 2000
+   subsample (descriptive, k = 4) shows θ\* completion 0.78/0.76 → 0.92/0.92
+   and the survival gap still widening. A reviewer's most likely objection
+   is that every Phase-6 conclusion describes policies mid-learning.
+2. Runs are cheap (estimate ~$38 at $0.549/h; design §6). Calendar time,
+   not money, is the constraint, and §§3–8 of the paper do not depend on
+   the result.
+3. Fresh seeds make it an independent test: seeds 1–72 would replay the
+   already-read Phase-6 trajectories through update 1000.
+
+### Owner choices ruled
+
+Asked O1–O5 of design §11 with the draft's recommendation beside each, the
+owner: *"all recommended for O1–O5"*.
+
+- **O1 — m = 4.** The family is {Γ₄, Γ} × {completion, survival};
+  per-comparison α = 0.012741, z_α = 2.4909.
+- **O2 — $55.**
+- **O3 — yes, an external timestamp for this registration, after checking
+  TMLR's anonymity policy** (the recommendation's own condition). Neither the
+  check nor the timestamp is made in this commit, and the mechanism is not
+  chosen. Until one exists, the date of this registration rests on this
+  private repository's history alone.
+- **O4 — yes.** The second eval draw (D7): eval seed 1 × 512 at T = 3000 on
+  every grid run, 120 evals.
+- **O5 — one unit.**
+
+### What this entry does NOT do
+
+It changes no Phase-6 result, reading, branch label, qualifier, suffix or
+lock (design §9, R6). It changes no environment constant and no line of
+`che/env`, `che/train` or `che/eval`. It runs nothing: S1 (engineering and
+the synthetic-data test of the instrument) precedes any rental.
+
+### Transcribed with it (builder's notes; they rule nothing)
+
+- **Constants.** `che/scripts/p7_constants.py` holds every Phase-7 constant,
+  and each registered one is in `docs/locks.yaml` (`analysis:`,
+  `module: che.scripts.p7_constants`), asserted by `che/tests/test_locks.py`
+  (P7-BUILD B1, Path R). The retention 41, the eleven Γ(t) steps and the
+  twelve checkpoint-eval steps are computed there from T, the window start
+  and the interval, not written by hand.
+- **Floors and the grid are not started by this entry.** Each waits for the
+  owner's go-ahead after the build package reports
+  (`phase7_build_prompt.md`).
+- **Seed freshness, checked this session:** no path in the tree of this
+  branch, or of `claude/amazing-johnson-1vtrd1`, carries a run tag at a seed
+  in 101–140.
+- **Two logs.** This entry is written on `claude/great-tesla-mfep3a`, cut
+  from `main` at `ae1c390`. The entries made on
+  `claude/amazing-johnson-1vtrd1` after that commit are not in this file,
+  among them PROBE PLAN OK (2026-11-10), which authorized an eval-only probe.
+  "What it supersedes" above was written against this file. Reconciling the
+  two logs is owed when the branches are merged.

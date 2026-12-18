@@ -419,3 +419,92 @@ def test_pending_sentinel_mechanism_still_works(tmp_path):
     # not just refusing everything.
     p.write_text("env:\n  grid_size: 16\n  n_agents: 4\ntheta:\n  beta: 0.49\n")
     assert load_config(p).env.theta.beta == pytest.approx(0.49)
+
+
+# ------------------------------------------------ Phase-7 constants (2026-12-19)
+#
+# PHASE 7 REGISTRATION: every Phase-7 constant lives in
+# che/scripts/p7_constants.py. The parametrized literal test above already
+# compares each registered value; these assert the registry is COMPLETE in
+# both directions and that the derived constants keep their relationships.
+
+P7_MODULE = "che.scripts.p7_constants"
+
+
+def _p7():
+    import importlib
+
+    return importlib.import_module(P7_MODULE)
+
+
+def test_p7_registry_and_module_name_the_same_constants():
+    """A Phase-7 constant cannot be registered without a literal, or carry a
+    literal without being registered."""
+    registered = {n for n, s in ANALYSIS.items() if s.get("module") == P7_MODULE}
+    assert registered == set(_p7().REGISTERED)
+    for name in registered:
+        assert ANALYSIS[name]["locked"] is True, f"analysis.{name} is not locked"
+        assert ANALYSIS[name]["source"] == "docs/decision_log.md"
+
+
+def test_p7_changes_no_phase6_analysis_name():
+    """Design §9: Phase-7 constants are new entries BESIDE the Phase-6 ones.
+    None may reuse a name the default analysis module already defines."""
+    default = _analysis_module()
+    for name in _p7().REGISTERED:
+        assert not hasattr(default, name), f"{name} shadows {default.__name__}"
+
+
+def test_p7_retention_solves_the_relationship_and_covers_every_eval_step():
+    """retention >= (T - window start) / interval + 1, against the live
+    constants, and every checkpoint the grid evaluates is still on disk at
+    the end of the run (orbax keeps the last `retention` saves)."""
+    p7 = _p7()
+    span = p7.T_P7 - p7.P7_RETENTION_FROM
+    assert span % p7.P7_CKPT_INTERVAL == 0
+    assert p7.P7_RETENTION >= span // p7.P7_CKPT_INTERVAL + 1
+    oldest_kept = p7.T_P7 - (p7.P7_RETENTION - 1) * p7.P7_CKPT_INTERVAL
+    assert oldest_kept <= p7.P7_RETENTION_FROM
+    for step in p7.P7_CKPT_EVAL_STEPS:
+        assert step % p7.P7_CKPT_INTERVAL == 0, f"no checkpoint is saved at {step}"
+        assert oldest_kept <= step < p7.T_P7
+
+
+def test_p7_gamma_t_steps_are_the_final_half_at_the_registered_count():
+    """R5: P7_GAMMA_T_POINTS evenly spaced points from T/2 to T inclusive;
+    the checkpoint evals are those below T, plus the D1 and D2 steps."""
+    p7 = _p7()
+    steps = p7.P7_GAMMA_T_STEPS
+    assert len(steps) == p7.P7_GAMMA_T_POINTS
+    assert steps[0] == p7.T_P7 // 2 and steps[-1] == p7.T_P7
+    assert len({b - a for a, b in zip(steps, steps[1:], strict=False)}) == 1
+    expected = (set(steps) | {p7.P7_D1_STEP, p7.P7_D2_STEP}) - {p7.T_P7}
+    assert set(p7.P7_CKPT_EVAL_STEPS) == expected
+    assert list(p7.P7_CKPT_EVAL_STEPS) == sorted(expected)
+
+
+def test_p7_seeds_are_k_fresh_integers():
+    """FIRST..LAST holds exactly K_P7 seeds and overlaps no seed an earlier
+    run used: 0 (floors) and 1..K_CONFIRMATORY_REALIZED (the widest Phase-6
+    range; secondary, ISO-4 and T = 2000 seeds are prefixes of it)."""
+    p7 = _p7()
+    assert len(p7.P7_SEEDS) == p7.K_P7
+    assert p7.P7_SEEDS[0] == p7.P7_SEED_FIRST and p7.P7_SEEDS[-1] == p7.P7_SEED_LAST
+    used = set(range(0, ANALYSIS["K_CONFIRMATORY_REALIZED"]["value"] + 1))
+    assert not used & set(p7.P7_SEEDS)
+    assert p7.P7_FLOOR_SEED not in p7.P7_SEEDS
+    assert p7.P7_EVAL_SEED_2 != p7.P7_EVAL_SEED
+
+
+def test_p7_family_size_is_the_registered_m_and_gives_the_registered_z():
+    """SIDAK_M_P7 is the size of the family the instrument iterates, and the
+    critical value follows from it (design §2: 0.012741 and 2.4909)."""
+    p7 = _p7()
+    assert len(p7.P7_FAMILY) == p7.SIDAK_M_P7
+    assert len(set(p7.P7_FAMILY)) == p7.SIDAK_M_P7
+    alpha = 1.0 - (1.0 - p7.P7_ALPHA_FAMILY) ** (1.0 / p7.SIDAK_M_P7)
+    assert alpha == pytest.approx(0.012741, abs=5e-7)
+    assert p7.Z_ALPHA_P7 == pytest.approx(2.4909, abs=5e-5)
+    arms = set(p7.P7_ARMS)
+    for _, treatment, control in p7.P7_CONTRASTS:
+        assert {treatment, control} <= arms
