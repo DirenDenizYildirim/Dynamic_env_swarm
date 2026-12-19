@@ -103,6 +103,16 @@ P7_METRICS = ("completion", "survival_rate")  # the co-primaries, in order
 # (name, treatment arm, control arm): the estimate is treatment - control.
 P7_CONTRASTS = (("gamma4", "joint", "iso4"), ("gamma", "joint", "iso"))
 P7_FAMILY = tuple((c[0], m) for c in P7_CONTRASTS for m in P7_METRICS)
+# Design-stage power targets (design §5 F3), keyed as P7_METRICS.
+P7_TARGETS = {
+    "completion": P7_TARGET_COMPLETION,
+    "survival_rate": P7_TARGET_SURVIVAL,
+}
+# The one family member the STOP rule reads (design §5 F3).
+P7_STOP_MEMBER = ("gamma4", "survival_rate")
+# Drift window in updates (design §5 F6). Reported only: it grades nothing,
+# so it is a design fact here and not a lock.
+P7_DRIFT_TAIL = 100
 
 
 # Smoke-test parameters (phase7_build_prompt.md, P7-BUILD). NOT registered and
