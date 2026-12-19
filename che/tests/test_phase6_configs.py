@@ -22,12 +22,16 @@ import yaml
 
 from che.env.config import MAX_MIXTURE_COMPONENTS, load_config
 from che.env.env import reset
+from che.scripts import make_phase6_configs, p7_constants
 from che.scripts.make_phase6_configs import (
+    P7_BASES,
     PLAN,
     T2000_UPDATES,
     T2000_VARIANTS,
+    T3000_VARIANTS,
     gamma_t_retention,
     render,
+    retention_covering,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -248,3 +252,126 @@ def test_t2000_variant_differs_from_its_base_only_in_retention(variant, base):
     a["train"].pop("ckpt_max_to_keep")
     assert a["train"] == b["train"]
     assert keep == gamma_t_retention(T2000_UPDATES) == 21
+
+
+# ------------------------------------------ Phase 7, T = 3000 (2026-12-19)
+#
+# PHASE 7 REGISTRATION: "nothing changes but the budget and checkpoint
+# retention". The three p7_* configs are their Phase-6 bases with the mixture
+# untouched. Every number below is read from che/scripts/p7_constants.py.
+
+P7_PAIRS = sorted(P7_BASES.items())
+
+
+def _text(name: str) -> str:
+    return (REPO_ROOT / "che" / "configs" / f"{name}.yaml").read_text()
+
+
+def _body_without_retention(name: str) -> list[str]:
+    """The file from `env:` on (everything below the header comment), minus
+    the retention line."""
+    lines = _text(name).splitlines()
+    body = lines[lines.index("env:"):]
+    return [ln for ln in body if not ln.startswith("  ckpt_max_to_keep:")]
+
+
+def test_p7_variants_are_the_three_registered_arms():
+    assert T3000_VARIANTS == set(P7_BASES) <= set(NAMES)
+    assert set(p7_constants.P7_CONFIGS) == set(p7_constants.P7_ARMS)
+    assert set(p7_constants.P7_CONFIGS.values()) == {
+        f"che/configs/{name}.yaml" for name in T3000_VARIANTS
+    }
+    for arm, path in p7_constants.P7_CONFIGS.items():
+        base = P7_BASES[Path(path).stem]
+        assert base == f"p6_{arm}", f"{arm} is not built on its Phase-6 arm"
+
+
+@pytest.mark.parametrize("variant,base", P7_PAIRS)
+def test_p7_variant_differs_from_its_base_only_in_header_and_retention(variant, base):
+    """Byte-identical below the header once the retention line is set aside,
+    so the mixture, base theta, env and every other train key are the
+    Phase-6 arm's, character for character."""
+    assert _body_without_retention(variant) == _body_without_retention(base)
+    a = yaml.safe_load(_text(base))
+    b = yaml.safe_load(_text(variant))
+    assert a["mixture"] == b["mixture"]
+    assert a["theta"] == b["theta"] and a["env"] == b["env"]
+    b["train"].pop("ckpt_max_to_keep")
+    a["train"].pop("ckpt_max_to_keep", None)
+    assert a["train"] == b["train"]
+
+
+@pytest.mark.parametrize(
+    "variant,expected",
+    [
+        ("p7_iso_t3000", {n: 1 / 6 for n in (
+            "a_low", "b_low", "d_low", "a_high", "b_high", "d_high")}),
+        ("p7_joint_t3000", {"joint_low": 1 / 2, "joint_high": 1 / 2}),
+        ("p7_iso4_t3000", {n: 1 / 4 for n in ("a_low", "b_low", "a_high", "b_high")}),
+    ],
+)
+def test_p7_weights_rederived(variant, expected):
+    """Design §1: ISO 1/6 each, JOINT 1/2 each, ISO-4 1/4 each, re-derived
+    here and not read from the generator. Weights are written to 6 dp."""
+    comps = {c.name: c.weight for c in _cfg(variant).mixture.components}
+    assert set(comps) == set(expected)
+    for name, w in expected.items():
+        assert comps[name] == pytest.approx(w, abs=1e-6), f"{variant}/{name}"
+
+
+@pytest.mark.parametrize("variant", sorted(T3000_VARIANTS))
+def test_p7_retention_is_the_helpers_value_and_covers_the_window(variant):
+    """The relationship, against the live constants and the config's own
+    cadence: every save from P7_RETENTION_FROM to T_P7 is still on disk at
+    the end of the run, so every registered checkpoint eval can be made."""
+    p7 = p7_constants
+    raw = yaml.safe_load(_text(variant))
+    assert "ckpt_max_to_keep" in raw["train"], "the window must be in the config"
+    cfg = load_config(REPO_ROOT / "che" / "configs" / f"{variant}.yaml")
+    keep, interval = cfg.train.ckpt_max_to_keep, cfg.train.ckpt_interval
+    assert interval == p7.P7_CKPT_INTERVAL
+    assert keep == retention_covering(p7.P7_RETENTION_FROM, p7.T_P7, interval)
+    assert keep == p7.P7_RETENTION
+    retained = {p7.T_P7 - i * interval for i in range(keep)}
+    assert retained == set(range(p7.P7_RETENTION_FROM, p7.T_P7 + 1, interval))
+    assert set(p7.P7_CKPT_EVAL_STEPS) <= retained
+    assert set(p7.P7_GAMMA_T_STEPS) <= retained
+
+
+def test_retention_covering_tracks_its_arguments():
+    """A derivation, not a literal: it moves with the window and the cadence,
+    and a window that does not start and end on a save is refused."""
+    assert retention_covering(1000, 3000, 50) == 41
+    assert retention_covering(1500, 3000, 50) == 31
+    assert retention_covering(1000, 3000, 100) == 21
+    assert retention_covering(3000, 3000, 50) == 1
+    # The Phase-6 window is the same relationship from T/2.
+    assert retention_covering(500, 1000, 50) == gamma_t_retention(1000, 50)
+    for bad in ((1010, 3000, 50), (1000, 3010, 50), (3000, 1000, 50), (0, 100, 0)):
+        with pytest.raises(ValueError):
+            retention_covering(*bad)
+
+
+def test_regenerating_writes_exactly_the_committed_files(tmp_path, monkeypatch):
+    """Running the generator must reproduce every committed generated config
+    byte for byte: adding the Phase-7 set changed no existing file."""
+    monkeypatch.setattr(make_phase6_configs, "OUT", tmp_path)
+    monkeypatch.setattr("sys.argv", ["make_phase6_configs"])
+    make_phase6_configs.main()
+    written = sorted(p.name for p in tmp_path.iterdir())
+    assert written == sorted(f"{name}.yaml" for name in NAMES)
+    for fname in written:
+        committed = (REPO_ROOT / "che" / "configs" / fname).read_bytes()
+        assert (tmp_path / fname).read_bytes() == committed, fname
+
+
+def test_p7_configs_carry_no_held_out_beta():
+    """The trap test above is parametrized over PLAN; this states plainly
+    that the Phase-7 files are inside it."""
+    for variant in T3000_VARIANTS:
+        assert variant in NAMES
+        cfg = _cfg(variant)
+        betas = [cfg.theta.beta] + [c.beta for c in cfg.mixture.components]
+        for beta in betas:
+            assert beta != pytest.approx(HELD_OUT_BETA), variant
+            assert any(beta == pytest.approx(b) for b in TRAIN_BETAS), variant
