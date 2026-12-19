@@ -1,0 +1,9 @@
+# The pinned Phase-7 science tree: git tree hashes of the three directories
+# Phase 7 may not change (phase7_design_v1.md section 1). Read by
+# lib_p7_guards.sh on the box, which has no git history; asserted against HEAD
+# by che/tests/test_p7_grid.py on the laptop, so this file cannot drift from
+# the commit it ships in. It differs from the Phase-6 unblind tree 41b11cd
+# only by the docstring change recorded in p7_science_tree_vs_41b11cd.diff.
+che/env 89e4d8eac906a1a60e9b3e9b4d111c0f9ef5e8c5
+che/train 9bb5ee219086278ec91745699c97ebdf6c85002c
+che/eval 5a5040d7e3884d062f1e2c942ab733805bc768fc

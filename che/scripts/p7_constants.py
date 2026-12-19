@@ -105,6 +105,17 @@ P7_CONTRASTS = (("gamma4", "joint", "iso4"), ("gamma", "joint", "iso"))
 P7_FAMILY = tuple((c[0], m) for c in P7_CONTRASTS for m in P7_METRICS)
 
 
+# Smoke-test parameters (phase7_build_prompt.md, P7-BUILD). NOT registered and
+# not science: a smoke run uses a seed no design uses, a short budget, and an
+# output directory outside the repository. The job scripts refuse a smoke run
+# at the floor seed or at any grid seed.
+P7_SMOKE_SEED = 9001
+P7_SMOKE_UPDATES = 150
+P7_SMOKE_EVAL_STEPS = (50, 100)
+P7_SMOKE_N_EVAL = 32
+P7_SMOKE_FLOOR_REPS = 2
+
+
 def sidak_z(m: int = SIDAK_M_P7, alpha_family: float = P7_ALPHA_FAMILY) -> float:
     """Two-sided critical value at the Šidák-corrected per-comparison alpha
     (design §2): 2.4909 at m = 4."""
@@ -114,3 +125,47 @@ def sidak_z(m: int = SIDAK_M_P7, alpha_family: float = P7_ALPHA_FAMILY) -> float
 
 Z_ALPHA_P7 = sidak_z()
 Z_POWER_P7 = _N.inv_cdf(P7_MDE_POWER)
+
+
+def shell_assignments() -> str:
+    """The constants a job script needs, as shell assignments it can `eval`.
+
+    The job scripts carry no Phase-7 number of their own: they read this, so
+    the registry, this module and what runs on the box cannot disagree."""
+    import shlex
+
+    def words(values) -> str:
+        return " ".join(str(v) for v in values)
+
+    pairs = {
+        "P7C_T": T_P7,
+        "P7C_K": K_P7,
+        "P7C_SEED_FIRST": P7_SEED_FIRST,
+        "P7C_SEED_LAST": P7_SEED_LAST,
+        "P7C_SEEDS": words(P7_SEEDS),
+        "P7C_ARMS": words(f"{arm}:{P7_CONFIGS[arm]}" for arm in P7_ARMS),
+        "P7C_ARM_NAMES": words(P7_ARMS),
+        "P7C_EVAL_STEPS": words(P7_CKPT_EVAL_STEPS),
+        "P7C_EVAL_SEED": P7_EVAL_SEED,
+        "P7C_EVAL_SEED_2": P7_EVAL_SEED_2,
+        "P7C_N_EVAL": P7_N_EVAL,
+        "P7C_EVAL_CONFIG": P7_EVAL_CONFIG,
+        "P7C_CKPT_INTERVAL": P7_CKPT_INTERVAL,
+        "P7C_RETENTION": P7_RETENTION,
+        "P7C_FLOOR_SEED": P7_FLOOR_SEED,
+        "P7C_FLOOR_REPS": P7_FLOOR_REPS,
+        "P7C_SMOKE_SEED": P7_SMOKE_SEED,
+        "P7C_SMOKE_UPDATES": P7_SMOKE_UPDATES,
+        "P7C_SMOKE_EVAL_STEPS": words(P7_SMOKE_EVAL_STEPS),
+        "P7C_SMOKE_N_EVAL": P7_SMOKE_N_EVAL,
+        "P7C_SMOKE_FLOOR_REPS": P7_SMOKE_FLOOR_REPS,
+    }
+    return "\n".join(f"{k}={shlex.quote(str(v))}" for k, v in pairs.items())
+
+
+if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:] != ["--shell"]:
+        sys.exit("usage: python -m che.scripts.p7_constants --shell")
+    print(shell_assignments())

@@ -278,3 +278,7 @@ che/bench/results/phase5/**/ckpt_*/
 che/bench/results/phase5/**/*.tar.zst
 che/bench/results/phase6/**/*.tar.zst
 che/bench/results/phase6/**/ckpt_*/
+# Phase 7: the same rule. Archives and raw checkpoint dirs stay off git;
+# SHA256_CKPT.txt, the stamp and provenance are committed.
+che/bench/results/phase7/**/*.tar.zst
+che/bench/results/phase7/**/ckpt_*/
