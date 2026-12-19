@@ -6169,3 +6169,119 @@ there.
 `bob.btc.calendar.opentimestamps.org`).
 Pending means the calendars have accepted the value and the Bitcoin
 attestation is not yet in the proof; item 6 is still owed.
+
+
+## PHASE-7 INSTRUMENT BUILT BEFORE ANY PHASE-7 RUN — ten builder interpretations OWED ratification (builder, 2026-12-20)
+
+P7-BUILD B5 (`phase7_build_prompt.md`). **Pre-run:** no Phase-7 config has
+been trained at any seed, no Phase-7 artifact exists, and the instrument has
+read synthetic data only. This entry is the builder's; it rules nothing.
+
+### What was built: `che/scripts/p7_unblind.py`, `che/tests/test_p7_unblind.py`
+
+The one-look instrument of design §2–§4 (step S7), written and tested on
+**synthetic artifacts only**: temporary directories whose per-seed values
+have an exact planted mean and seed sd, so each registered rule has a
+hand-computed answer. It applies the registered family at the registered z,
+the reading rules R1–R5, the descriptive blocks D1–D7, realized power (F4)
+and the floor hurdle (F5), and prints what it is blind to. It refuses unless
+the freeze record names the current commit and the tree is unmodified; both
+stamps are the registration's and carry the pinned science tree; every
+expected archive is present and matches its manifest hash; the floor report
+exists, is the report of those floors, and says PROCEED; and every eval is at
+the step, seed, episode count and config asked for. A smoke artifact is
+refused.
+
+142 tests. As a check on the tests themselves, 28 single-line defects were
+planted in the instrument one at a time (a rejection at the 95 % z, one arm's
+SE in place of the contrast's, a manifest hash not compared, the family read
+on the second eval draw, and so on); each was caught by at least one test,
+and the file was restored byte for byte.
+
+**R6, mechanically.** The instrument imports no Phase-6 module, and a test
+records every file the look opens: all lie inside the two Phase-7 artifacts,
+except the pinned science-tree list. The Phase-6 numbers it uses are
+constants in `che/scripts/p7_constants.py`, each with its row in
+`paper/numbers_ledger.md`: Γ completion −0.0173 (RES-1), Γ survival +0.0096
+(RES-2), Γ₄ completion −0.0126 and survival −0.0003 (RES-6), B̂ completion
+−0.0046 and survival +0.0098 (RES-7); and Phase 6's decision on Γ (survival
+rejected, completion a null). A test checks each against the ledger.
+
+### Ten builder interpretations — OWED OWNER RATIFICATION before the freeze (S6)
+
+The registered text left these unspecified. Each is implemented one way and
+tested. Each must be ratified or reversed **before** the analysis tree is
+frozen, because reversing one after the look is outcome selection.
+
+- **(U1) The freeze is a record file.** Design S6 says "freeze the analysis
+  tree by commit" and names no mechanism. `p7_unblind --freeze --attest
+  "<one line>"` writes `analysis_freeze.txt` beside the results: the commit,
+  the UTC time and the owner's attestation. The look refuses unless HEAD is
+  that commit, no tracked file differs from it and no untracked Python file
+  exists. The record stays uncommitted until the look is over, since
+  committing it would move HEAD off the commit it names; it is committed
+  with the report. A second freeze is refused while the record exists, and a
+  freeze is refused once a look is logged. The attestation is transcribed
+  into this log before the freeze (meta-rule).
+- **(U2) "The manifests verify" means the archives are re-hashed.** Every
+  expected run of the floors and the grid needs its manifest entry and its
+  archive, and the archive's sha256 must equal the entry's. So the full pull
+  must be on the machine that runs the look (the design's estimate for the
+  grid is about 20 GB).
+- **(U3) A floor report that says STOP refuses the look.** The build prompt
+  asks only that the floor report exist. F3 puts the STOP before any grid
+  run and hands k back to the owner, so a grid read under a STOP is outside
+  the registration.
+- **(U4) R3 on completion.** The design says completion Γ "is read as R2
+  reads Γ₄" and gives no sentence. The instrument reports null (CI and X as
+  an exclusion), rejects + ("JOINT's completion is higher than ISO's at
+  T = 3000") or rejects − ("lower"), each marked "transposed from R2; not a
+  registered sentence". R2's "matched active share" wording is not put on Γ.
+- **(U5) R3 on survival.** "Phase-6 sign" is the sign of RES-2 (+). "CI
+  includes 0" is the Šidák CI, which is the same event as "does not reject",
+  so rows 1 and 2 are complementary: Γ₄ rejects with Γ's sign → "persists
+  and survives"; anything else → "persists, does not survive", and the
+  report says which half of "CI includes 0, or opposite sign" applied.
+- **(U6) R4 is at issue only when exactly one co-primary of a contrast
+  rejects.** Then |z_null| + z_α < |z_reject| decides, whichever metric is
+  the one that moves. If both reject or neither does, no asymmetry statement
+  is at issue and the falsifier is not evaluated.
+- **(U7) R5 details.** A point estimate of exactly zero breaks stability
+  ("one nonzero sign"). A stable sign on a member that does not reject is
+  reported as budget-robust, as the rule is written, with the member's null
+  stated beside it ("a stable sign is not a rejection"). The null caveat is
+  printed exactly when the reading is UNSTABLE and the member does not
+  reject.
+- **(U8) An UNDERPOWERED mark on realized power.** F3 pre-states the flag for
+  completion members on the floor-based bound. The instrument marks any
+  member whose realized power at its registered target is below
+  `P7_POWER_STOP` (0.80). It is a mark in the table and changes no
+  decision.
+- **(U9) Degenerate and small-sample cases.** The t critical value is taken
+  at 2k − 2 = 78 degrees of freedom by a Cornish–Fisher expansion: 2.5497
+  against z_α = 2.4909, printed and not applied. Zero seed dispersion in
+  both arms of a family member refuses the look (the registered z is
+  undefined).
+- **(U10) The descriptive blocks, where the design is silent.** D1's
+  interval is closed (a Phase-6 point on the boundary is "consistent"). D4
+  is reported for both contrasts. D5 covers both co-primaries in bins of
+  100 updates, from the training logs. D6 covers both co-primaries. D7
+  shows both draws side by side and their difference. F5 is seed sd over
+  floor sd per arm and metric, and |estimate| over the floor-basis sd per
+  member. Floors and grid stamped with different pinned commits are
+  reported, not refused; both must carry the pinned science tree.
+
+### Registry (no lock moves)
+
+Two design numbers sit in `p7_constants.py` outside `REGISTERED`, pinned
+by test but not in `docs/locks.yaml`: `P7_DESCRIPTIVE_LEVEL = 0.95`
+(design §4; D1's reading rule uses it) and `P7_DRIFT_TAIL = 100` (§5 F6,
+added at B4). Whether they become locks is the owner's call. This entry adds
+nothing to the registry.
+
+### What this entry does NOT do
+
+No constant, lock, config, threshold or family moves, and
+`phase7_design_v1.md` is untouched (frozen by its timestamp). It authorizes
+no run and no look: the floors (S3), the grid (S4), the freeze (S6) and the
+look (S7) each wait for the owner.

@@ -114,6 +114,33 @@ P7_STOP_MEMBER = ("gamma4", "survival_rate")
 # so it is a design fact here and not a lock.
 P7_DRIFT_TAIL = 100
 
+# Descriptive blocks (design §4): out of family, decide nothing.
+P7_DESCRIPTIVE_LEVEL = 0.95  # two-sided, NOT family-corrected, labelled where shown
+# B-hat = ISO-4 - ISO = Gamma - Gamma4 (design §2, §4 D3): never in the family.
+P7_B_HAT = ("b_hat", "iso4", "iso")
+P7_D4_METRICS = ("episode_return", "deaths_fire")  # design §4 D4
+
+# Phase-6 results at T* = 1000, COPIED as constants (design §3 R6: the Phase-7
+# instrument opens no Phase-6 artifact). Each value is the ledger's, with its
+# row ID in paper/numbers_ledger.md. D1 sets its t = P7_D1_STEP replication
+# beside these point estimates; R3 reads Phase 6's decision on Gamma.
+# (contrast, metric) -> (Phase-6 point estimate, ledger row)
+P6_POINT_ESTIMATES = {
+    ("gamma", "completion"): (-0.0173, "RES-1"),
+    ("gamma", "survival_rate"): (0.0096, "RES-2"),
+    ("gamma4", "completion"): (-0.0126, "RES-6"),
+    ("gamma4", "survival_rate"): (-0.0003, "RES-6"),
+    ("b_hat", "completion"): (-0.0046, "RES-7"),
+    ("b_hat", "survival_rate"): (0.0098, "RES-7"),
+}
+# Did Phase 6's Gamma reject on this co-primary? (design §3 R3: "For
+# completion, whose Phase-6 Gamma was null, 'Phase-6 sign' rows do not apply".)
+# metric -> (rejected, ledger row)
+P6_GAMMA_REJECTED = {
+    "completion": (False, "RES-1"),
+    "survival_rate": (True, "RES-2"),
+}
+
 
 # Smoke-test parameters (phase7_build_prompt.md, P7-BUILD). NOT registered and
 # not science: a smoke run uses a seed no design uses, a short budget, and an
